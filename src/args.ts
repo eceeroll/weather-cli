@@ -2,7 +2,7 @@ import { UsageError } from "./errors";
 
 export type Args = { city: string };
 
-const USAGE = "usage: npm start -- --city <name>";
+export const USAGE = "usage: npm start -- --city <name>";
 
 /**
  * Reads the command-line arguments (`process.argv.slice(2)`).

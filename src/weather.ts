@@ -32,7 +32,7 @@ export interface CurrentWeather {
  * The request is retried and has a timeout. Every failure becomes an
  * ApiError with its own message: unreachable, timed out, HTTP error, bad JSON.
  */
-async function fetchJson(url: string): Promise<unknown> {
+export async function fetchJson(url: string): Promise<unknown> {
     let response: Response;
 
     try {
@@ -56,7 +56,7 @@ async function fetchJson(url: string): Promise<unknown> {
     }
 }
 
-function isLocation(value: unknown): value is Location {
+export function isLocation(value: unknown): value is Location {
     return (
         value !== null &&
         typeof value === "object" &&
@@ -71,7 +71,7 @@ function isLocation(value: unknown): value is Location {
     );
 }
 
-function isCurrentWeather(value: unknown): value is CurrentWeather {
+export function isCurrentWeather(value: unknown): value is CurrentWeather {
     return (
         value !== null &&
         typeof value === "object" &&
@@ -85,7 +85,7 @@ function isCurrentWeather(value: unknown): value is CurrentWeather {
 }
 
 // URLSearchParams encodes spaces and characters like "İ" correctly.
-function buildGeocodingUrl(city: string): string {
+export function buildGeocodingUrl(city: string): string {
     const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
 
     url.searchParams.set("name", city);
@@ -96,7 +96,7 @@ function buildGeocodingUrl(city: string): string {
     return url.toString();
 }
 
-function buildForecastUrl(latitude: number, longitude: number): string {
+export function buildForecastUrl(latitude: number, longitude: number): string {
     const url = new URL("https://api.open-meteo.com/v1/forecast");
 
     url.searchParams.set("latitude", String(latitude));
@@ -149,7 +149,7 @@ export async function getCurrentWeather(location: Location): Promise<CurrentWeat
 }
 
 // Open-Meteo weather codes, grouped into a few readable labels.
-function describeCode(code: number): string {
+export function describeCode(code: number): string {
     if (code === 0) return "Clear sky";
     if (code >= 1 && code <= 3) return "Partly cloudy";
     if (code === 45 || code === 48) return "Fog";
