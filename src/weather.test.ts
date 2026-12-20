@@ -9,10 +9,12 @@ import {
     buildForecastUrl,
     buildGeocodingUrl,
     describeCode,
+    findLocation,
     formatWeather,
     isCurrentWeather,
     isLocation,
 } from "./weather";
+import { ApiError, CityNotFoundError } from "./errors";
 
 
 // ---------- describeCode ----------
@@ -210,6 +212,7 @@ describe("buildGeocodingUrl", () => {
     });
 });
 
+
 describe("buildForecastUrl", () => {
     it("targets the forecast endpoint", () => {
         const url = new URL(buildForecastUrl(41, 29, "metric"));
@@ -250,5 +253,56 @@ describe("buildForecastUrl", () => {
 
         assert.equal(url.searchParams.get("temperature_unit"), "fahrenheit");
         assert.equal(url.searchParams.get("wind_speed_unit"), "mph");
+    });
+});
+
+describe("findLocation", () => {
+    it("returns the first matching city", async (t) => {
+        const expected = {
+            name: "Istanbul",
+            country: "Turkey",
+            latitude: 41.0082,
+            longitude: 28.9784,
+        };
+
+        const fetchMock = t.mock.method(globalThis, "fetch", async () => {
+            return new Response(
+                JSON.stringify({ results: [expected] }),
+                { status: 200 }
+            )
+        })
+
+        const result = await findLocation("Istanbul");
+
+        assert.deepEqual(result, expected);
+        assert.equal(fetchMock.mock.callCount(), 1);
+    });
+
+    it("throws CityNotFoundError when no results are found", async (t) => {
+        t.mock.method(globalThis, "fetch", async () => {
+            return new Response(
+                JSON.stringify({}),
+                { status: 200 }
+            )
+        })
+
+        await assert.rejects(
+            () => findLocation("InvalidCity"),
+            (err: unknown) => err instanceof CityNotFoundError
+        );
+    });
+
+    it("throws ApiError when the server returns HTTP status 500", async (t) => {
+        t.mock.method(globalThis, "fetch", async () => {
+            return new Response(
+                JSON.stringify({}),
+                { status: 500 }
+            )
+        });
+
+        await assert.rejects(
+            () => findLocation("Paris"),
+            (err: unknown) => err instanceof ApiError
+        );
     });
 });
