@@ -1,7 +1,7 @@
 /**
  * weather-cli entry point.
  *
- * Usage: npm start -- --city <name>
+ * Usage: npm start -- --city <name> [--units metric|imperial]
  *
  * Exit codes:
  *   0  success
@@ -15,11 +15,11 @@ import { findLocation, formatWeather, getCurrentWeather } from "./weather";
 
 async function main(): Promise<void> {
     try {
-        const { city } = parseArgs(process.argv.slice(2));
+        const { city, units } = parseArgs(process.argv.slice(2));
         const location = await findLocation(city);
-        const weather = await getCurrentWeather(location);
+        const weather = await getCurrentWeather(location, units);
 
-        console.log(formatWeather(location, weather));
+        console.log(formatWeather(location, weather, units));
     } catch (err: unknown) {
         if (err instanceof UsageError) {
             console.error(err.message);

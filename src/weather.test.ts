@@ -89,7 +89,7 @@ describe("formatWeather", () => {
 
         const weather = { temperature_2m: 12.3, wind_speed_10m: 8.4, weather_code: 3 }
 
-        assert.equal(formatWeather(location, weather), expected);
+        assert.equal(formatWeather(location, weather, "metric"), expected);
     });
 
     it("shows the label of the weather code", () => {
@@ -102,8 +102,21 @@ describe("formatWeather", () => {
 
         const weather = { temperature_2m: 12.3, wind_speed_10m: 8.4, weather_code: 61 }
 
-        assert.equal(formatWeather(location, weather), expected);
+        assert.equal(formatWeather(location, weather, "metric"), expected);
     });
+
+    it("shows the imperial labels", () => {
+        const expected = [
+            "Weather in Istanbul, Türkiye",
+            "Temperature: 54.1°F",
+            "Wind: 5.2 mph",
+            "Condition: Partly cloudy",
+        ].join("\n");
+
+        const weather = { temperature_2m: 54.1, wind_speed_10m: 5.2, weather_code: 3 };
+
+        assert.equal(formatWeather(location, weather, "imperial"), expected);
+    })
 });
 
 
@@ -199,23 +212,43 @@ describe("buildGeocodingUrl", () => {
 
 describe("buildForecastUrl", () => {
     it("targets the forecast endpoint", () => {
-        const url = new URL(buildForecastUrl(41, 29));
+        const url = new URL(buildForecastUrl(41, 29, "metric"));
 
         assert.equal(url.hostname, "api.open-meteo.com");
         assert.equal(url.pathname, "/v1/forecast");
     });
 
     it("puts the coordinates in the parameters", () => {
-        const url = new URL(buildForecastUrl(41, 29));
+        const url = new URL(buildForecastUrl(41, 29, "metric"));
 
         assert.equal(url.searchParams.get("latitude"), "41");
         assert.equal(url.searchParams.get("longitude"), "29");
     });
 
+    it("keeps decimal coordinates", () => {
+        const url = new URL(buildForecastUrl(41.01, 29.33, "metric"));
+        assert.equal(url.searchParams.get("latitude"), "41.01");
+        assert.equal(url.searchParams.get("longitude"), "29.33");
+    })
+
     it("asks for the three current variables", () => {
-        const url = new URL(buildForecastUrl(41, 29));
+        const url = new URL(buildForecastUrl(41, 29, "metric"));
 
         assert.equal(url.searchParams.get("current"),
             "temperature_2m,wind_speed_10m,weather_code");
+    });
+
+    it("uses celsius and kmh for metric units", () => {
+        const url = new URL(buildForecastUrl(41, 29, "metric"));
+
+        assert.equal(url.searchParams.get("temperature_unit"), "celsius");
+        assert.equal(url.searchParams.get("wind_speed_unit"), "kmh");
+    });
+
+    it("uses fahrenheit and mph for imperial units", () => {
+        const url = new URL(buildForecastUrl(41, 29, "imperial"));
+
+        assert.equal(url.searchParams.get("temperature_unit"), "fahrenheit");
+        assert.equal(url.searchParams.get("wind_speed_unit"), "mph");
     });
 });

@@ -8,11 +8,32 @@
  * Every API response is `unknown` until a type predicate checks its shape.
  */
 
+import type { Units } from "./args";
 import { retry, withTimeout } from "./async-utils";
 import { ApiError, CityNotFoundError, TimeoutError } from "./errors";
 
 const TIMEOUT_MS = 5000;
 const MAX_ATTEMPTS = 3;
+
+const UNIT_SETTINGS: Record<Units, {
+    temperatureUnit: string,  // api parameter
+    windSpeedUnit: string,    // api parameter
+    temperatureLabel: string, // shown in the output
+    windSpeedLabel: string   // shown in the output
+}> = {
+    metric: {
+        temperatureUnit: "celsius",
+        windSpeedUnit: "kmh",
+        temperatureLabel: "°C",
+        windSpeedLabel: "km/h",
+    },
+    imperial: {
+        temperatureUnit: "fahrenheit",
+        windSpeedUnit: "mph",
+        temperatureLabel: "°F",
+        windSpeedLabel: "mph",
+    }
+}
 
 export interface Location {
     name: string;
@@ -84,7 +105,6 @@ export function isCurrentWeather(value: unknown): value is CurrentWeather {
     );
 }
 
-// URLSearchParams encodes spaces and characters like "İ" correctly.
 export function buildGeocodingUrl(city: string): string {
     const url = new URL("https://geocoding-api.open-meteo.com/v1/search");
 
@@ -96,11 +116,18 @@ export function buildGeocodingUrl(city: string): string {
     return url.toString();
 }
 
-export function buildForecastUrl(latitude: number, longitude: number): string {
+export function buildForecastUrl(latitude: number, longitude: number, units: Units): string {
     const url = new URL("https://api.open-meteo.com/v1/forecast");
+
+    const settings = UNIT_SETTINGS[units];
+
+    const temperatureUnit = settings.temperatureUnit;
+    const windSpeedUnit = settings.windSpeedUnit;
 
     url.searchParams.set("latitude", String(latitude));
     url.searchParams.set("longitude", String(longitude));
+    url.searchParams.set("temperature_unit", temperatureUnit);
+    url.searchParams.set("wind_speed_unit", windSpeedUnit);
     url.searchParams.set("current", "temperature_2m,wind_speed_10m,weather_code");
 
     return url.toString();
@@ -134,8 +161,8 @@ export async function findLocation(city: string): Promise<Location> {
 }
 
 /** Returns the current temperature, wind speed and weather code for a location. */
-export async function getCurrentWeather(location: Location): Promise<CurrentWeather> {
-    const data = await fetchJson(buildForecastUrl(location.latitude, location.longitude));
+export async function getCurrentWeather(location: Location, units: Units): Promise<CurrentWeather> {
+    const data = await fetchJson(buildForecastUrl(location.latitude, location.longitude, units));
 
     if (typeof data !== "object" || data === null || !("current" in data)) {
         throw new ApiError("unexpected weather data");
@@ -160,11 +187,17 @@ export function describeCode(code: number): string {
     return "Unknown";
 }
 
-export function formatWeather(location: Location, weather: CurrentWeather): string {
+export function formatWeather(
+    location: Location,
+    weather: CurrentWeather,
+    units: Units): string {
+
+    const settings = UNIT_SETTINGS[units];
+
     return [
         `Weather in ${location.name}, ${location.country}`,
-        `Temperature: ${weather.temperature_2m}°C`,
-        `Wind: ${weather.wind_speed_10m} km/h`,
+        `Temperature: ${weather.temperature_2m}${settings.temperatureLabel}`,
+        `Wind: ${weather.wind_speed_10m} ${settings.windSpeedLabel}`,
         `Condition: ${describeCode(weather.weather_code)}`,
     ].join("\n");
 }
