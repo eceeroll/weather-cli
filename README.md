@@ -33,10 +33,10 @@ The `--` after `npm start` passes the arguments to the app. City names with spac
 
 ### Options
 
-| Argument | Required | Description |
-| --- | --- | --- |
-| `--city <name>` | Yes | City to look up |
-| `--units <metric\|imperial>` | No | Unit system. Defaults to `metric`. |
+| Argument                     | Required | Description                        |
+| ---------------------------- | -------- | ---------------------------------- |
+| `--city <name>`              | Yes      | City to look up                    |
+| `--units <metric\|imperial>` | No       | Unit system. Defaults to `metric`. |
 
 If a flag is repeated, the last value wins.
 
@@ -64,15 +64,15 @@ Condition: Partly cloudy
 
 Errors are printed to stderr.
 
-| Situation | Message | Exit code |
-| --- | --- | --- |
-| Success | weather output | 0 |
-| Missing or invalid usage | `usage: npm start -- --city <name> [--units metric\|imperial]` | 2 |
-| Unknown argument | `unknown argument: <arg>` | 2 |
-| Invalid unit | `invalid unit: <value>` | 2 |
-| City not found | `city not found: <name>` | 1 |
-| No internet, HTTP error, timeout, or unexpected response | `weather service problem: ...` | 1 |
-| Any other error | `unexpected: ...` | 1 |
+| Situation                                                | Message                                                        | Exit code |
+| -------------------------------------------------------- | -------------------------------------------------------------- | --------- |
+| Success                                                  | weather output                                                 | 0         |
+| Missing or invalid usage                                 | `usage: npm start -- --city <name> [--units metric\|imperial]` | 2         |
+| Unknown argument                                         | `unknown argument: <arg>`                                      | 2         |
+| Invalid unit                                             | `invalid unit: <value>`                                        | 2         |
+| City not found                                           | `city not found: <name>`                                       | 1         |
+| No internet, HTTP error, timeout, or unexpected response | `weather service problem: ...`                                 | 1         |
+| Any other error                                          | `unexpected: ...`                                              | 1         |
 
 ## How it works
 
@@ -97,11 +97,11 @@ src/
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `npm start -- --city <name>` | Runs the app |
-| `npm run typecheck` | Type-checks the project without building |
-| `npm test` | Runs the automated tests |
+| Command                      | What it does                             |
+| ---------------------------- | ---------------------------------------- |
+| `npm start -- --city <name>` | Runs the app                             |
+| `npm run typecheck`          | Type-checks the project without building |
+| `npm test`                   | Runs the automated tests                 |
 
 ## Limitations
 
